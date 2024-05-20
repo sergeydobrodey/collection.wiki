@@ -1,0 +1,889 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>collection: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/sergeydobrodey/collection/aggregate.go (100.0%)</option>
+				
+				<option value="file1">github.com/sergeydobrodey/collection/channel.go (100.0%)</option>
+				
+				<option value="file2">github.com/sergeydobrodey/collection/compare.go (100.0%)</option>
+				
+				<option value="file3">github.com/sergeydobrodey/collection/copy.go (100.0%)</option>
+				
+				<option value="file4">github.com/sergeydobrodey/collection/filter.go (100.0%)</option>
+				
+				<option value="file5">github.com/sergeydobrodey/collection/group.go (100.0%)</option>
+				
+				<option value="file6">github.com/sergeydobrodey/collection/iterate.go (100.0%)</option>
+				
+				<option value="file7">github.com/sergeydobrodey/collection/map.go (100.0%)</option>
+				
+				<option value="file8">github.com/sergeydobrodey/collection/safe_map.go (100.0%)</option>
+				
+				<option value="file9">github.com/sergeydobrodey/collection/search.go (100.0%)</option>
+				
+				<option value="file10">github.com/sergeydobrodey/collection/sort.go (100.0%)</option>
+				
+				<option value="file11">github.com/sergeydobrodey/collection/transform.go (100.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package collection
+
+// Aggregate aggregates the elements of the slice into a single value using a user-defined aggregator function.
+func Aggregate[S ~[]T, T, K any](source S, aggregator func(K, T) K) K <span class="cov8" title="1">{
+        var result K
+
+        for _, v := range source </span><span class="cov8" title="1">{
+                result = aggregator(result, v)
+        }</span>
+
+        <span class="cov8" title="1">return result</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package collection
+
+import "sync"
+
+// ChannelsReadonly transforms input N channels to receive only channels
+func ChannelsReadonly[T any](args ...chan T) []&lt;-chan T <span class="cov8" title="1">{
+        return TransformBy(args, func(v chan T) &lt;-chan T </span><span class="cov8" title="1">{
+                return v
+        }</span>)
+}
+
+// ChannelsMerge merge input from N channels to 1 receive only channel
+func ChannelsMerge[T any](args ...&lt;-chan T) &lt;-chan T <span class="cov8" title="1">{
+        result := make(chan T)
+
+        wg := sync.WaitGroup{}
+        wg.Add(len(args))
+
+        go func() </span><span class="cov8" title="1">{
+                wg.Wait()
+                close(result)
+        }</span>()
+
+        <span class="cov8" title="1">for _, c := range args </span><span class="cov8" title="1">{
+                go func(c &lt;-chan T) </span><span class="cov8" title="1">{
+                        for v := range c </span><span class="cov8" title="1">{
+                                result &lt;- v
+                        }</span>
+                        <span class="cov8" title="1">wg.Done()</span>
+                }(c)
+        }
+
+        <span class="cov8" title="1">return result</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package collection
+
+import (
+        "slices"
+
+        "golang.org/x/exp/constraints"
+        "maps"
+)
+
+// Min returns the smaller of x or y.
+func Min[T constraints.Ordered](l T, r T) T <span class="cov8" title="1">{
+        if l &lt;= r </span><span class="cov8" title="1">{
+                return l
+        }</span>
+
+        <span class="cov8" title="1">return r</span>
+}
+
+// Max returns the larger of x or y.
+func Max[T constraints.Ordered](l T, r T) T <span class="cov8" title="1">{
+        if l &gt;= r </span><span class="cov8" title="1">{
+                return l
+        }</span>
+
+        <span class="cov8" title="1">return r</span>
+}
+
+// MinOf returns the smallest value among the provided elements or zero value
+func MinOf[T constraints.Ordered](elements ...T) T <span class="cov8" title="1">{
+        if len(elements) == 0 </span><span class="cov8" title="1">{
+                var zero T
+                return zero
+        }</span>
+
+        <span class="cov8" title="1">min := elements[0]
+        for _, v := range elements </span><span class="cov8" title="1">{
+                if v &lt; min </span><span class="cov8" title="1">{
+                        min = v
+                }</span>
+        }
+
+        <span class="cov8" title="1">return min</span>
+}
+
+// MaxOf returns the largest value among the provided elements or zero value
+func MaxOf[T constraints.Ordered](elements ...T) T <span class="cov8" title="1">{
+        if len(elements) == 0 </span><span class="cov8" title="1">{
+                var zero T
+                return zero
+        }</span>
+
+        <span class="cov8" title="1">max := elements[0]
+        for _, v := range elements </span><span class="cov8" title="1">{
+                if v &gt; max </span><span class="cov8" title="1">{
+                        max = v
+                }</span>
+        }
+
+        <span class="cov8" title="1">return max</span>
+}
+
+// Equal is equal to slices.Equal
+func Equal[S ~[]T, T comparable](s1, s2 S) bool <span class="cov8" title="1">{
+        return slices.Equal(s1, s2)
+}</span>
+
+// MapEqual is equal to maps.Equal
+func MapEqual[M1, M2 ~map[K]V, K, V comparable](m1 M1, m2 M2) bool <span class="cov8" title="1">{
+        return maps.Equal(m1, m2)
+}</span>
+
+// EqualFunc is equal to slices.EqualFunc
+func EqualFunc[S1 ~[]T1, S2 ~[]T2, T1, T2 any](s1 S1, s2 S2, eq func(T1, T2) bool) bool <span class="cov8" title="1">{
+        return slices.EqualFunc(s1, s2, eq)
+}</span>
+
+// MapEqualFunc is equal to maps.EqualFunc
+func MapEqualFunc[M1 ~map[K]V1, M2 ~map[K]V2, K comparable, V1, V2 any](m1 M1, m2 M2, eq func(V1, V2) bool) bool <span class="cov8" title="1">{
+        return maps.EqualFunc(m1, m2, eq)
+}</span>
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package collection
+
+import (
+        "maps"
+        "slices"
+)
+
+// Copy is left for compatibility with previous versions.
+// Deprecated: use Clone instead.
+func Copy[S ~[]T, T any](s S) S <span class="cov8" title="1">{
+        return Clone(s)
+}</span>
+
+// Clone is equal to slices.Clone
+func Clone[S ~[]T, T any](s S) S <span class="cov8" title="1">{
+        return slices.Clone(s)
+}</span>
+
+// MapClone is equal to maps.Clone
+func MapClone[M ~map[K]V, K comparable, V any](m M) M <span class="cov8" title="1">{
+        return maps.Clone(m)
+}</span>
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package collection
+
+type Filter[T any] func(T) bool
+
+// InFilter returns a filter function that filters elements based on whether they are present or absent in the given slice.
+func InFilter[S ~[]T, T comparable](source S, present bool) Filter[T] <span class="cov8" title="1">{
+        var set = make(map[T]struct{}, len(source))
+        for _, v := range source </span><span class="cov8" title="1">{
+                set[v] = struct{}{}
+        }</span>
+
+        <span class="cov8" title="1">return func(item T) bool </span><span class="cov8" title="1">{
+                _, ok := set[item]
+                return ok == present
+        }</span>
+}
+
+// FilterBy returns a new slice with only the elements that satisfy the given filter function.
+func FilterBy[S ~[]T, T any](source S, filter Filter[T]) S <span class="cov8" title="1">{
+        var result = make(S, 0, len(source))
+        for _, item := range source </span><span class="cov8" title="1">{
+                if filter(item) </span><span class="cov8" title="1">{
+                        result = append(result, item)
+                }</span>
+        }
+
+        <span class="cov8" title="1">return result</span>
+}
+
+// MapFilterBy returns a new map with only the key-value pairs that satisfy the given filter function.
+func MapFilterBy[K comparable, T any](source map[K]T, filter func(key K, value T) bool) map[K]T <span class="cov8" title="1">{
+        var result = make(map[K]T, len(source))
+        for key, value := range source </span><span class="cov8" title="1">{
+                if filter(key, value) </span><span class="cov8" title="1">{
+                        result[key] = value
+                }</span>
+        }
+
+        <span class="cov8" title="1">return result</span>
+}
+
+// Distinct returns a new slice with all duplicate elements removed.
+func Distinct[S ~[]T, T comparable](source S) S <span class="cov8" title="1">{
+        var (
+                set    = make(map[T]struct{}, len(source))
+                result = make(S, 0, len(source))
+        )
+
+        for _, v := range source </span><span class="cov8" title="1">{
+                if _, ok := set[v]; !ok </span><span class="cov8" title="1">{
+                        set[v] = struct{}{}
+                        result = append(result, v)
+                }</span>
+        }
+
+        <span class="cov8" title="1">return result</span>
+}
+
+// DistinctBy returns a new slice with all duplicate elements removed.
+func DistinctBy[S ~[]T, T any](source S, equals func(left T, right T) bool) S <span class="cov8" title="1">{
+        var result = make(S, 0, len(source))
+
+sourceLoop:
+        for _, v := range source </span><span class="cov8" title="1">{
+                for i, u := range result </span><span class="cov8" title="1">{
+                        if equals(v, u) </span><span class="cov8" title="1">{
+                                result[i] = v
+                                continue sourceLoop</span>
+                        }
+                }
+
+                <span class="cov8" title="1">result = append(result, v)</span>
+        }
+
+        <span class="cov8" title="1">return result</span>
+}
+
+// Difference finds a set difference between a and b
+// (values that are in a but not in b or a-b).
+func Difference[S ~[]T, T comparable](a S, b S) S <span class="cov8" title="1">{
+        return FilterBy(a, InFilter(b, false))
+}</span>
+
+// Intersection finds a set intersection between a and b
+// (unique values that are in a and in b).
+func Intersection[S ~[]T, T comparable](a S, b S) S <span class="cov8" title="1">{
+        return Distinct(FilterBy(a, InFilter(b, true)))
+}</span>
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package collection
+
+// GroupBy groups the elements of the slice by a key returned by the given key function.
+func GroupBy[S ~[]T, T any, K comparable](source S, keyFunc func(T) K) map[K]S <span class="cov8" title="1">{
+        var result = make(map[K]S)
+
+        for _, v := range source </span><span class="cov8" title="1">{
+                var key = keyFunc(v)
+
+                result[key] = append(result[key], v)
+        }</span>
+
+        <span class="cov8" title="1">return result</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package collection
+
+// Each calls the given function for each element in the slice.
+func Each[S ~[]T, T any](source S, do func(T)) <span class="cov8" title="1">{
+        for _, v := range source </span><span class="cov8" title="1">{
+                do(v)
+        }</span>
+}
+
+// MapEach calls the given function for each key-value pair in the map.
+func MapEach[K comparable, T any](source map[K]T, do func(key K, value T)) <span class="cov8" title="1">{
+        for k, v := range source </span><span class="cov8" title="1">{
+                do(k, v)
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package collection
+
+import (
+        "sync"
+)
+
+type Pair[T any, V any] struct {
+        First  T
+        Second V
+}
+
+// KV represents a key-value pair from a map operation.
+type KV[K comparable, T any] struct {
+        Key   K
+        Value T
+}
+
+// MapKeys returns a new slice containing all keys in the map.
+func MapKeys[K comparable, T any](source map[K]T) []K <span class="cov8" title="1">{
+        var result = make([]K, 0, len(source))
+        for key := range source </span><span class="cov8" title="1">{
+                result = append(result, key)
+        }</span>
+
+        <span class="cov8" title="1">return result</span>
+}
+
+// MapValues returns a slice of type T containing the values of the source map of type T. Order is not guaranteed.
+func MapValues[K comparable, T any](source map[K]T) []T <span class="cov8" title="1">{
+        var result = make([]T, 0, len(source))
+        for _, value := range source </span><span class="cov8" title="1">{
+                result = append(result, value)
+        }</span>
+
+        <span class="cov8" title="1">return result</span>
+}
+
+// SyncMap is a thread-safe map with type-safe operations using generics.
+// It wraps sync.Map and provides type safety for keys and values.
+type SyncMap[K comparable, V any] struct {
+        m sync.Map
+}
+
+// Store sets the value for a key.
+func (m *SyncMap[K, V]) Store(key K, value V) <span class="cov8" title="1">{
+        m.m.Store(key, value)
+}</span>
+
+// Load returns the value stored in the map for a key, or zero value if no
+// value is present.
+// The ok result indicates whether value was found in the map.
+func (m *SyncMap[K, V]) Load(key K) (value V, ok bool) <span class="cov8" title="1">{
+        if v, ok := m.m.Load(key); ok </span><span class="cov8" title="1">{
+                return v.(V), ok
+        }</span>
+
+        <span class="cov8" title="1">return value, false</span>
+}
+
+// LoadOrStore returns the existing value for the key if present.
+// Otherwise, it stores and returns the given value.
+// The loaded result is true if the value was loaded, false if stored.
+func (m *SyncMap[K, V]) LoadOrStore(key K, value V) (actual V, loaded bool) <span class="cov8" title="1">{
+        a, loaded := m.m.LoadOrStore(key, value)
+        return a.(V), loaded
+}</span>
+
+// Delete deletes the value for a key.
+func (m *SyncMap[K, V]) Delete(key K) <span class="cov8" title="1">{
+        m.m.Delete(key)
+}</span>
+
+// LoadAndDelete deletes the value for a key, returning the previous value if any.
+// The loaded result reports whether the key was present.
+func (m *SyncMap[K, V]) LoadAndDelete(key K) (value V, loaded bool) <span class="cov8" title="1">{
+        if v, loaded := m.m.LoadAndDelete(key); loaded </span><span class="cov8" title="1">{
+                return v.(V), loaded
+        }</span>
+
+        <span class="cov8" title="1">return value, false</span>
+}
+
+// Range calls f sequentially for each key and value present in the map.
+// If f returns false, range stops the iteration. Read sync.Map Range for more details
+func (m *SyncMap[K, V]) Range(f func(key K, value V) bool) <span class="cov8" title="1">{
+        m.m.Range(func(key, value any) bool </span><span class="cov8" title="1">{
+                return f(key.(K), value.(V))
+        }</span>)
+}
+
+// Swap swaps the value for a key and returns the previous value if any.
+// The loaded result reports whether the key was present.
+func (m *SyncMap[K, V]) Swap(key K, value V) (previous V, loaded bool) <span class="cov8" title="1">{
+        if v, loaded := m.m.Swap(key, value); loaded </span><span class="cov8" title="1">{
+                return v.(V), loaded
+        }</span>
+
+        <span class="cov8" title="1">return previous, false</span>
+}
+
+// CompareAndSwap swaps the old and new values for key
+// if the value stored in the map is equal to old.
+// The old value must be of a comparable type.
+func (m *SyncMap[K, V]) CompareAndSwap(key K, old V, new V) bool <span class="cov8" title="1">{
+        return m.m.CompareAndSwap(key, old, new)
+}</span>
+
+// CompareAndDelete deletes the entry for key if its value is equal to old.
+// The old value must be of a comparable type.
+func (m *SyncMap[K, V]) CompareAndDelete(key K, old V) (deleted bool) <span class="cov8" title="1">{
+        return m.m.CompareAndDelete(key, old)
+}</span>
+
+// MapFirst returns the first key-value pair from the map that satisfies the given predicate function.
+// Since map iteration order is not guaranteed, "first" means any matching element.
+// The ok result indicates whether a matching element was found in the map.
+func MapFirst[K comparable, T any](source map[K]T, predicate func(key K, value T) bool) (result KV[K, T], ok bool) <span class="cov8" title="1">{
+        for key, value := range source </span><span class="cov8" title="1">{
+                if predicate(key, value) </span><span class="cov8" title="1">{
+                        return KV[K, T]{Key: key, Value: value}, true
+                }</span>
+        }
+
+        <span class="cov8" title="1">return result, false</span>
+}
+
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package collection
+
+import (
+        "sync"
+)
+
+type SafeMap[K comparable, V any] struct {
+        mu sync.RWMutex
+        m  map[K]V
+}
+
+func NewSafeMap[K comparable, V any]() *SafeMap[K, V] <span class="cov8" title="1">{
+        return &amp;SafeMap[K, V]{m: make(map[K]V)}
+}</span>
+
+func (s *SafeMap[K, V]) Get(key K) (v V, ok bool) <span class="cov8" title="1">{
+        s.mu.RLock()
+        defer s.mu.RUnlock()
+        v, ok = s.m[key]
+        return
+}</span>
+
+func (s *SafeMap[K, V]) Set(key K, value V) <span class="cov8" title="1">{
+        s.mu.Lock()
+        defer s.mu.Unlock()
+        s.m[key] = value
+}</span>
+
+func (s *SafeMap[K, V]) Delete(key K) <span class="cov8" title="1">{
+        s.mu.Lock()
+        defer s.mu.Unlock()
+        delete(s.m, key)
+}</span>
+
+func (s *SafeMap[K, V]) Has(key K) bool <span class="cov8" title="1">{
+        s.mu.RLock()
+        defer s.mu.RUnlock()
+        _, ok := s.m[key]
+        return ok
+}</span>
+
+func (s *SafeMap[K, V]) Len() int <span class="cov8" title="1">{
+        s.mu.RLock()
+        defer s.mu.RUnlock()
+        return len(s.m)
+}</span>
+
+func (s *SafeMap[K, V]) Clear() <span class="cov8" title="1">{
+        s.mu.Lock()
+        defer s.mu.Unlock()
+        s.m = make(map[K]V)
+}</span>
+
+func (s *SafeMap[K, V]) Keys() []K <span class="cov8" title="1">{
+        s.mu.RLock()
+        defer s.mu.RUnlock()
+        keys := make([]K, 0, len(s.m))
+        for k := range s.m </span><span class="cov8" title="1">{
+                keys = append(keys, k)
+        }</span>
+        <span class="cov8" title="1">return keys</span>
+}
+
+func (s *SafeMap[K, V]) Values() []V <span class="cov8" title="1">{
+        s.mu.RLock()
+        defer s.mu.RUnlock()
+        values := make([]V, 0, len(s.m))
+        for _, v := range s.m </span><span class="cov8" title="1">{
+                values = append(values, v)
+        }</span>
+        <span class="cov8" title="1">return values</span>
+}
+
+func (s *SafeMap[K, V]) ForEach(fn func(K, V)) <span class="cov8" title="1">{
+        s.mu.RLock()
+        defer s.mu.RUnlock()
+        for k, v := range s.m </span><span class="cov8" title="1">{
+                fn(k, v)
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package collection
+
+// Contains returns true if the given item is present in the slice.
+func Contains[S ~[]T, T comparable](source S, item T) bool <span class="cov8" title="1">{
+        for _, v := range source </span><span class="cov8" title="1">{
+                if v == item </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+        }
+
+        <span class="cov8" title="1">return false</span>
+}
+
+// MapContains returns true if the given key is present in the map.
+func MapContains[K comparable, T any](source map[K]T, item K) bool <span class="cov8" title="1">{
+        _, ok := source[item]
+        return ok
+}</span>
+
+// Any: Returns true if at least one element in the slice satisfies the given predicate function.
+func Any[S ~[]T, T any](source S, predicate func(T) bool) bool <span class="cov8" title="1">{
+        for _, v := range source </span><span class="cov8" title="1">{
+                if predicate(v) </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+        }
+
+        <span class="cov8" title="1">return false</span>
+}
+
+// All: Returns true if every element in the slice satisfies the given predicate function.
+func All[S ~[]T, T any](source S, predicate func(T) bool) bool <span class="cov8" title="1">{
+        for _, v := range source </span><span class="cov8" title="1">{
+                if !predicate(v) </span><span class="cov8" title="1">{
+                        return false
+                }</span>
+        }
+
+        <span class="cov8" title="1">return true</span>
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package collection
+
+import (
+        "slices"
+        "sort"
+
+        "golang.org/x/exp/constraints"
+)
+
+// Sort sorts the source slice of type T in ascending order.
+func Sort[S ~[]T, T constraints.Ordered](source S) <span class="cov8" title="1">{
+        slices.Sort(source)
+}</span>
+
+// SortBy sorts the source slice of type T according to the less function provided.
+func SortBy[S ~[]T, T any](source S, less func(l T, r T) bool) <span class="cov8" title="1">{
+        sort.Slice(source, func(i, j int) bool </span><span class="cov8" title="1">{
+                return less(source[i], source[j])
+        }</span>)
+}
+
+// Reverse reverses the order of the elements in the source slice of type T.
+func Reverse[S ~[]T, T any](source S) <span class="cov8" title="1">{
+        for i, j := 0, len(source)-1; i &lt; j; i, j = i+1, j-1 </span><span class="cov8" title="1">{
+                source[i], source[j] = source[j], source[i]
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package collection
+
+import (
+        "context"
+        "errors"
+        "sync"
+)
+
+// TransformBy transform the source slice of type T to a new slice of type K using the provided transform function.
+func TransformBy[S ~[]T, T, K any](source S, transform func(T) K) []K <span class="cov8" title="1">{
+        var result = make([]K, len(source))
+        for i, item := range source </span><span class="cov8" title="1">{
+                result[i] = transform(item)
+        }</span>
+
+        <span class="cov8" title="1">return result</span>
+}
+
+// TransformManyBy transforms the source slice of type T to multiple slices of type K using the provided transform function.
+func TransformManyBy[S ~[]T, T, K any](source S, transform func(T) []K) []K <span class="cov8" title="1">{
+        var many = TransformBy(source, transform)
+
+        return Flatten(many)
+}</span>
+
+// TryTransformBy tries to transform the source slice of type T to a new slice of type K using the provided transform function.
+func TryTransformBy[S ~[]T, T, K any](source S, transform func(T) (K, error)) ([]K, error) <span class="cov8" title="1">{
+        var result = make([]K, len(source))
+        for i, item := range source </span><span class="cov8" title="1">{
+                var value, err = transform(item)
+                if err != nil </span><span class="cov8" title="1">{
+                        return nil, err
+                }</span>
+
+                <span class="cov8" title="1">result[i] = value</span>
+        }
+
+        <span class="cov8" title="1">return result, nil</span>
+}
+
+// MapTransformBy transform the values of the source map of type T1 to a new map of type T2 using the provided transform function.
+func MapTransformBy[K comparable, T1, T2 any](source map[K]T1, transform func(T1) T2) map[K]T2 <span class="cov8" title="1">{
+        var result = make(map[K]T2, len(source))
+        for k, v := range source </span><span class="cov8" title="1">{
+                result[k] = transform(v)
+        }</span>
+
+        <span class="cov8" title="1">return result</span>
+}
+
+// TryMapTransformBy attempts to transform the values of the source map of type T1 to a new map of type T2 using the provided transform function.
+func TryMapTransformBy[K comparable, T1, T2 any](source map[K]T1, transform func(T1) (T2, error)) (map[K]T2, error) <span class="cov8" title="1">{
+        var result = make(map[K]T2, len(source))
+        for k, v := range source </span><span class="cov8" title="1">{
+                var value, err = transform(v)
+                if err != nil </span><span class="cov8" title="1">{
+                        return nil, err
+                }</span>
+
+                <span class="cov8" title="1">result[k] = value</span>
+        }
+
+        <span class="cov8" title="1">return result, nil</span>
+}
+
+// MapToSlice convert the source map of type T1 to a slice of type T2 using the provided transform function on each key-value pair.
+func MapToSlice[K comparable, T1 any, T2 any](source map[K]T1, transform func(key K, value T1) T2) []T2 <span class="cov8" title="1">{
+        var result = make([]T2, 0, len(source))
+        for key, value := range source </span><span class="cov8" title="1">{
+                result = append(result, transform(key, value))
+        }</span>
+
+        <span class="cov8" title="1">return result</span>
+}
+
+// SliceToMap convert the source slice of type T to a new map of type T with keys generated by the provided keyFunc.
+func SliceToMap[S ~[]T, T any, K comparable](source S, keyFunc func(T) K) map[K]T <span class="cov8" title="1">{
+        var result = make(map[K]T, len(source))
+        for _, v := range source </span><span class="cov8" title="1">{
+                result[keyFunc(v)] = v
+        }</span>
+
+        <span class="cov8" title="1">return result</span>
+}
+
+// Flatten flattens a slice of slices into a single slice.
+func Flatten[S ~[]T, T any](source []S) S <span class="cov8" title="1">{
+        var size int
+        for _, v := range source </span><span class="cov8" title="1">{
+                size += len(v)
+        }</span>
+
+        <span class="cov8" title="1">var result = make(S, 0, size)
+        for _, v := range source </span><span class="cov8" title="1">{
+                result = append(result, v...)
+        }</span>
+
+        <span class="cov8" title="1">return result</span>
+}
+
+// Duplicates returns a new slice with all elements that appear more than once in the original slice.
+func Duplicates[S ~[]T, T comparable](source S) S <span class="cov8" title="1">{
+        var visited = make(map[T]struct{}, len(source))
+        var result = FilterBy(source, func(v T) bool </span><span class="cov8" title="1">{
+                if _, ok := visited[v]; ok </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+
+                <span class="cov8" title="1">visited[v] = struct{}{}
+                return false</span>
+        })
+
+        <span class="cov8" title="1">return Distinct(result)</span>
+}
+
+// ChunkBy divides a slice of Type T into smaller chunks of the specified size.
+func ChunkBy[S ~[]T, T any](source S, size int) []S <span class="cov8" title="1">{
+        if size &lt;= 0 || len(source) == 0 </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">var chunks = make([]S, 0, len(source)/size)
+
+        for i := 0; i &lt; len(source); i += size </span><span class="cov8" title="1">{
+                var end = i + size
+                if end &gt; len(source) </span><span class="cov8" title="1">{
+                        end = len(source)
+                }</span>
+
+                <span class="cov8" title="1">chunks = append(chunks, source[i:end])</span>
+        }
+
+        <span class="cov8" title="1">return chunks</span>
+}
+
+// AsyncTransformBy async transform the source slice of type T to a new slice of type K using the provided transform function.
+func AsyncTransformBy[S ~[]T, T, K any](source S, transform func(T) K) []K <span class="cov8" title="1">{
+        var results = make([]K, len(source))
+
+        var wg sync.WaitGroup
+        wg.Add(len(source))
+
+        for i, item := range source </span><span class="cov8" title="1">{
+                go func(i int, item T) </span><span class="cov8" title="1">{
+                        defer wg.Done()
+
+                        results[i] = transform(item)
+                }</span>(i, item)
+        }
+
+        <span class="cov8" title="1">wg.Wait()
+
+        return results</span>
+}
+
+// AsyncTryTransformBy tries to async transform the source slice of type T to a new slice of type K using the provided transform function.
+func AsyncTryTransformBy[S ~[]T, T, K any](parent context.Context, source S, transform func(context.Context, T) (K, error)) ([]K, error) <span class="cov8" title="1">{
+        var (
+                resultsCh   = make(chan Pair[K, error], len(source))
+                ctx, cancel = context.WithCancel(parent)
+        )
+
+        defer cancel()
+
+        var wg sync.WaitGroup
+        wg.Add(len(source))
+
+        go func() </span><span class="cov8" title="1">{
+                wg.Wait()
+                close(resultsCh)
+        }</span>()
+
+        <span class="cov8" title="1">for _, item := range source </span><span class="cov8" title="1">{
+                go func(item T) </span><span class="cov8" title="1">{
+                        defer wg.Done()
+
+                        var response, err = transform(ctx, item)
+
+                        resultsCh &lt;- Pair[K, error]{First: response, Second: err}
+                }</span>(item)
+        }
+
+        <span class="cov8" title="1">var (
+                result = make([]K, 0, len(source))
+                errs   []error
+        )
+
+        for r := range resultsCh </span><span class="cov8" title="1">{
+                if r.Second != nil </span><span class="cov8" title="1">{
+                        errs = append(errs, r.Second)
+
+                        cancel()
+                        continue</span>
+                }
+
+                <span class="cov8" title="1">result = append(result, r.First)</span>
+        }
+
+        <span class="cov8" title="1">if err := errors.Join(errs...); err != nil </span><span class="cov8" title="1">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">return result, nil</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
